@@ -1,0 +1,211 @@
+
+<h2 class="sr-only">World map showing Gamblers Anonymous website visitors by country in June 2026. United States leads with 1,122,234 page views (59.6%), followed by India (134,573), Canada (103,727), and Great Britain (38,344). Visitors recorded from over 140 countries worldwide.</h2>
+
+<style>
+.map-wrap { width: 100%; }
+.legend-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; font-size: 12px; color: var(--color-text-secondary); }
+.legend-swatch { width: 18px; height: 10px; border-radius: 2px; display: inline-block; }
+.tooltip { position: absolute; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: 6px; padding: 8px 12px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s; max-width: 200px; line-height: 1.5; }
+.metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.metric { background: var(--color-background-secondary); border-radius: 6px; padding: 8px 10px; }
+.metric-label { font-size: 11px; color: var(--color-text-secondary); margin: 0 0 2px; }
+.metric-value { font-size: 16px; font-weight: 500; margin: 0; }
+.top-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 10px; }
+.top-item { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.top-name { color: var(--color-text-primary); }
+.top-val { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.section-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 6px; }
+</style>
+
+<div class="metric-row">
+  <div class="metric"><p class="metric-label">Countries reached</p><p class="metric-value">140+</p></div>
+  <div class="metric"><p class="metric-label">US share of pages</p><p class="metric-value">59.6%</p></div>
+  <div class="metric"><p class="metric-label">International pages</p><p class="metric-value">761,143</p></div>
+  <div class="metric"><p class="metric-label">Total bandwidth</p><p class="metric-value">274 GB</p></div>
+</div>
+
+<div class="legend-row">
+  <span>Visitors (pages):</span>
+  <span><span class="legend-swatch" style="background:#E6F1FB"></span> 1–500</span>
+  <span><span class="legend-swatch" style="background:#85B7EB"></span> 500–5k</span>
+  <span><span class="legend-swatch" style="background:#378ADD"></span> 5k–25k</span>
+  <span><span class="legend-swatch" style="background:#185FA5"></span> 25k–100k</span>
+  <span><span class="legend-swatch" style="background:#0C447C"></span> 100k+</span>
+  <span><span class="legend-swatch" style="background:#D2251A"></span> US (1.1M)</span>
+</div>
+
+<div class="map-wrap" style="position:relative;">
+  <div id="worldmap"></div>
+  <div class="tooltip" id="tip"></div>
+</div>
+
+<div class="section-label">Top 20 countries by pages viewed — June 2026</div>
+<div class="top-list" id="toplist"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+const data = {
+  'United States of America': {pages:1122234, label:'United States'},
+  'India': {pages:134573, label:'India'},
+  'Canada': {pages:103727, label:'Canada'},
+  'United Kingdom': {pages:38344, label:'Great Britain'},
+  'Brazil': {pages:33849, label:'Brazil'},
+  'Russia': {pages:28941, label:'Russian Federation'},
+  'Indonesia': {pages:27935, label:'Indonesia'},
+  'Germany': {pages:27338, label:'Germany'},
+  'Sweden': {pages:26072, label:'Sweden'},
+  'Japan': {pages:23330, label:'Japan'},
+  'Mexico': {pages:21143, label:'Mexico'},
+  'China': {pages:20503, label:'China'},
+  'France': {pages:17697, label:'France'},
+  'Iran': {pages:15390, label:'Iran'},
+  'Poland': {pages:13285, label:'Poland'},
+  'Nigeria': {pages:11830, label:'Nigeria'},
+  'Ukraine': {pages:10796, label:'Ukraine'},
+  'Romania': {pages:10529, label:'Romania'},
+  'Australia': {pages:9520, label:'Australia'},
+  'Argentina': {pages:9083, label:'Argentina'},
+  'Netherlands': {pages:9022, label:'Netherlands'},
+  'Vietnam': {pages:7558, label:'Vietnam'},
+  'Norway': {pages:6678, label:'Norway'},
+  'Egypt': {pages:6251, label:'Egypt'},
+  'Chile': {pages:6117, label:'Chile'},
+  'South Africa': {pages:6053, label:'South Africa'},
+  'Peru': {pages:5679, label:'Peru'},
+  'Angola': {pages:5629, label:'Angola'},
+  'Turkey': {pages:5205, label:'Turkey'},
+  'Spain': {pages:4531, label:'Spain'},
+  'New Zealand': {pages:4018, label:'New Zealand'},
+  'Switzerland': {pages:3813, label:'Switzerland'},
+  'Morocco': {pages:3801, label:'Morocco'},
+  'Colombia': {pages:3647, label:'Colombia'},
+  'Mozambique': {pages:3616, label:'Mozambique'},
+  'Seychelles': {pages:3231, label:'Seychelles'},
+  'Philippines': {pages:3137, label:'Philippines'},
+  'Belgium': {pages:3121, label:'Belgium'},
+  'Bulgaria': {pages:2931, label:'Bulgaria'},
+  'Italy': {pages:2909, label:'Italy'},
+  'Ireland': {pages:2815, label:'Ireland'},
+  'Hungary': {pages:2680, label:'Hungary'},
+  'South Korea': {pages:2680, label:'South Korea'},
+  'Greece': {pages:2532, label:'Greece'},
+  'Denmark': {pages:2441, label:'Denmark'},
+  'Czech Republic': {pages:2253, label:'Czech Republic'},
+  'Kenya': {pages:2163, label:'Kenya'},
+  'Thailand': {pages:2136, label:'Thailand'},
+  'Malaysia': {pages:2085, label:'Malaysia'},
+  'United Arab Emirates': {pages:2021, label:'United Arab Emirates'},
+  'Austria': {pages:1954, label:'Austria'},
+  'Israel': {pages:1863, label:'Israel'},
+  'Bangladesh': {pages:1837, label:'Bangladesh'},
+  'Portugal': {pages:1801, label:'Portugal'},
+  'Finland': {pages:1673, label:'Finland'},
+  'Mali': {pages:1653, label:'Mali'},
+  'Lithuania': {pages:1640, label:'Lithuania'},
+  'Malta': {pages:1498, label:'Malta'},
+  'Azerbaijan': {pages:1344, label:'Azerbaijan'},
+  'Tanzania': {pages:1301, label:'Tanzania'},
+  'Saudi Arabia': {pages:1300, label:'Saudi Arabia'},
+};
+
+const nameMap = {
+  'United States of America':'United States of America',
+  'Russian Federation':'Russia',
+  'Iran (Islamic Republic of)':'Iran',
+  'Republic of Korea':'South Korea',
+  "Dem. Rep. Korea":'North Korea',
+  'Czech Rep.':'Czech Republic',
+  'Bosnia and Herz.':'Bosnia-Herzegovina',
+  'Dominican Rep.':'Dominican Republic',
+  'Central African Rep.':'Central African Republic',
+  'Eq. Guinea':'Equatorial Guinea',
+  'S. Sudan':'South Sudan',
+  'W. Sahara':'Western Sahara',
+  'Macedonia':'Macedonia',
+  'Congo':'Congo',
+  'Dem. Rep. Congo':'Congo, Democratic Republic of the',
+  'United Republic of Tanzania':'Tanzania',
+};
+
+const top20 = Object.entries(data).sort((a,b)=>b[1].pages-a[1].pages).slice(0,20);
+const listEl = document.getElementById('toplist');
+top20.forEach(([,d],i) => {
+  const item = document.createElement('div');
+  item.className = 'top-item';
+  item.innerHTML = '<span class="top-name">' + (i+1) + '. ' + d.label + '</span><span class="top-val">' + d.pages.toLocaleString() + '</span>';
+  listEl.appendChild(item);
+});
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+const colorScale = (v) => {
+  if (!v) return isDark ? '#2a2a2a' : '#f0f0f0';
+  if (v === 1122234) return '#D2251A';
+  if (v >= 100000) return isDark ? '#042C53' : '#0C447C';
+  if (v >= 25000) return isDark ? '#0C447C' : '#185FA5';
+  if (v >= 5000) return isDark ? '#185FA5' : '#378ADD';
+  if (v >= 500) return isDark ? '#378ADD' : '#85B7EB';
+  return isDark ? '#1a3a5c' : '#E6F1FB';
+};
+
+const tip = document.getElementById('tip');
+const mapEl = document.getElementById('worldmap');
+
+const w = 680, h = 360;
+const svg = d3.select('#worldmap').append('svg')
+  .attr('viewBox', '0 0 ' + w + ' ' + h)
+  .attr('width', '100%')
+  .style('display','block');
+
+const projection = d3.geoNaturalEarth1().scale(108).translate([w/2, h/2]);
+const path = d3.geoPath(projection);
+
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(world => {
+  const features = topojson.feature(world, world.objects.countries).features;
+
+  const nameIndex = {};
+  features.forEach(f => {
+    const n = f.properties && f.properties.name ? f.properties.name : '';
+    nameIndex[n] = f;
+    const mapped = nameMap[n];
+    if (mapped) nameIndex[mapped] = f;
+  });
+
+  const pagesByFeature = new Map();
+  Object.entries(data).forEach(([country, d]) => {
+    const f = nameIndex[country];
+    if (f) pagesByFeature.set(f.id, d);
+  });
+
+  svg.selectAll('path.country')
+    .data(features)
+    .join('path')
+    .attr('class','country')
+    .attr('d', path)
+    .attr('stroke', isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.15)')
+    .attr('stroke-width', 0.4)
+    .attr('fill', d => {
+      const entry = pagesByFeature.get(d.id);
+      return colorScale(entry ? entry.pages : 0);
+    })
+    .on('mousemove', function(event, d) {
+      const entry = pagesByFeature.get(d.id);
+      const name = d.properties && d.properties.name ? d.properties.name : 'Unknown';
+      const displayName = nameMap[name] ? data[nameMap[name]]?.label || name : (data[name]?.label || name);
+      tip.style.opacity = '1';
+      tip.style.left = (event.offsetX + 12) + 'px';
+      tip.style.top = (event.offsetY - 10) + 'px';
+      if (entry) {
+        tip.innerHTML = '<strong>' + displayName + '</strong><br>Pages: ' + entry.pages.toLocaleString();
+      } else {
+        tip.innerHTML = '<strong>' + displayName + '</strong><br><span style="color:var(--color-text-secondary)">No data</span>';
+      }
+    })
+    .on('mouseleave', () => { tip.style.opacity = '0'; });
+}).catch(() => {
+  svg.append('text').attr('x', w/2).attr('y', h/2)
+    .attr('text-anchor','middle').attr('fill','var(--color-text-secondary)')
+    .text('Map could not load — topology fetch failed');
+});
+</script>
